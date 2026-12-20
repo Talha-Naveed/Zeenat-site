@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Playground } from "@/components/playground";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({ title: "Interactive Playground", description: "Preview eight Zeenat.js presets and nine effects, choose from 249 country flags, adjust orientation and motion, and copy React or vanilla code.", path: "/playground", type: "website" });
+export const metadata: Metadata = pageMetadata({ title: "Interactive Playground", description: "Preview nine Zeenat.js presets and ten effects, choose from 249 country flags, adjust orientation and motion, and copy React or vanilla code.", path: "/playground", type: "website" });
 
 export default function PlaygroundPage() {
   return (

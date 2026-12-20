@@ -41,8 +41,21 @@ const placementOptions = (layer: string): ApiOption[] => [
   { name: "order", type: "number", default: "—", description: "Optional ordering value among effects in the same semantic layer." },
 ];
 
+const attachedBandOptions = (defaultSkip: string): ApiOption[] => [
+  { name: "attach", type: "string", default: "—", description: 'Attach the band to a matching host element CSS selector, or "auto" for the detected top header/navigation.' },
+  { name: "skipWidgets", type: 'boolean | "auto" | string', default: defaultSkip, description: 'Skip UI widgets and objects intersecting the band: true/"auto", a CSS selector, or false.' },
+  { name: "widgetPadding", type: "number", default: "14", description: "Horizontal clearance in CSS pixels around each skipped widget." },
+  { name: "minSpan", type: "number", default: "84", description: "Minimum empty gap width in CSS pixels required to render a segment." },
+];
+
+const effectSubpaths: Record<string, string> = {
+  fallingLeaves: "falling-leaves",
+  stringLights: "string-lights",
+  christmasLights: "christmas-lights",
+};
+
 const basicEffectExample = (exportName: string, args = "") => `import { ZeenatScene } from "zeenat";
-import { ${exportName} } from "zeenat/effects/${exportName === "fallingLeaves" ? "falling-leaves" : exportName === "stringLights" ? "string-lights" : exportName}";
+import { ${exportName} } from "zeenat/effects/${effectSubpaths[exportName] ?? exportName}";
 
 const effects = [${exportName}(${args})];
 
@@ -68,6 +81,7 @@ export const effects: readonly EffectDoc[] = [
       { name: "height", type: "number", default: "74 small / 108 large", description: "Rendered SVG height in CSS pixels." },
       { name: "shape", type: '"pennant" | "swallowtail"', default: '"pennant"', description: "Classic pennant mode only; unavailable when flags is supplied." },
       { name: "cableColor", type: "string", default: '"rgba(30, 35, 40, 0.68)"', description: "CSS color used for the cable." },
+      ...attachedBandOptions("false"),
       ...placementOptions("top"),
     ],
     reducedMotion: "All flags remain visible as a quiet static composition; their subtle alternating sway is omitted.",
@@ -280,16 +294,50 @@ export const effects: readonly EffectDoc[] = [
       { name: "position", type: '"top" | "bottom"', default: '"top"', description: "Viewport edge used for the cable." },
       { name: "depth", type: "number", default: "54 small / 72 large", description: "Cable SVG height in CSS pixels; minimum 28." },
       { name: "twinkle", type: "boolean", default: "true", description: "Enables alternating bulb opacity and scale during full motion." },
+      ...attachedBandOptions("false"),
       ...placementOptions("top"),
     ],
     reducedMotion: "The cable and bulbs remain visible as a static decoration; twinkle is omitted.",
     performance: "Uses one responsive SVG. Bulb count is bounded, scaled for viewport and animated through WAAPI only when full motion is active.",
-    related: ["lanterns", "sparkles", "snow"],
+    related: ["christmas-lights", "lanterns", "sparkles", "snow"],
     examples: [
       { label: "Basic", code: basicEffectExample("stringLights"), filename: "Lights.tsx" },
       { label: "Subtle", code: 'stringLights({ count: 9, depth: 46, colors: ["#fef3c7"], twinkle: false })', language: "ts" },
       { label: "Intense", code: 'stringLights({ count: 26, colors: ["#fbbf24", "#fb7185", "#38bdf8"], depth: 88 })', language: "ts" },
       { label: "Combined", code: 'const effects = [stringLights(), lanterns({ count: 4 }), sparkles({ colors: ["#fbbf24"], count: 8 })];', language: "ts" },
+    ],
+  },
+  {
+    slug: "christmas-lights",
+    exportName: "christmasLights",
+    title: "Christmas Lights",
+    summary: "Warm curved wire with glowing fairy bulbs, 4-point sparkle stars, glossy baubles and widget skipping.",
+    description: "Hang a warm curved wire of glowing fairy bulbs, 4-point sparkle stars and glossy baubles along the top or bottom of a website. By default Christmas Lights skips intersecting UI widgets and narrow inter-object gaps, and can attach directly to a header or toolbar.",
+    defaultLayer: "top",
+    colors: ["#fff3c4", "#fde68a", "#fbbf24", "#dc2626"],
+    options: [
+      { name: "colors", type: "readonly string[]", default: '["#fff3c4", "#fde68a", "#fbbf24"]', description: "CSS colors cycled across glowing bulbs along the wire." },
+      { name: "ornamentColors", type: "readonly string[]", default: '["#dc2626"]', description: "CSS colors cycled across hanging bauble ornaments." },
+      { name: "cableColor", type: "string", default: '"rgb(235 200 128 / 0.72)"', description: "CSS color used for the wire and hanging threads." },
+      { name: "spacing", type: "number", default: "46", description: "Approximate bulb spacing in CSS pixels when count is omitted (minimum 26)." },
+      { name: "count", type: "number", default: "derived from span width", description: "Target total bulb count across the band when spacing is overridden." },
+      { name: "position", type: '"top" | "bottom"', default: '"top"', description: "Edge of the viewport or attached host element used for the band." },
+      { name: "depth", type: "number", default: "60 small / 78 large", description: "Band SVG height in CSS pixels (minimum 40)." },
+      { name: "twinkle", type: "boolean", default: "true", description: "Enables alternating bulb glow twinkle during full motion." },
+      { name: "sway", type: "boolean", default: "true", description: "Enables gentle alternating sway on hanging baubles and stars during full motion." },
+      { name: "ornaments", type: "boolean", default: "true", description: "Renders hanging glossy bauble ornaments along each span." },
+      { name: "stars", type: "boolean", default: "true", description: "Renders hanging 4-point sparkle stars along each span." },
+      ...attachedBandOptions('"auto"'),
+      ...placementOptions("top"),
+    ],
+    reducedMotion: "The wire, glowing bulbs, stars and baubles remain visible as a static composition with twinkle and sway omitted.",
+    performance: "Renders one bounded inline SVG with per-span bulb and pendant limits. Observers for widget skipping and host attachment disconnect automatically on cleanup.",
+    related: ["string-lights", "lanterns", "sparkles"],
+    examples: [
+      { label: "Basic", code: basicEffectExample("christmasLights"), filename: "ChristmasLights.tsx" },
+      { label: "Subtle", code: 'christmasLights({ ornaments: false, stars: false, twinkle: false, sway: false })', language: "ts" },
+      { label: "Attached to header", code: 'christmasLights({ attach: "#site-header", skipWidgets: "auto", widgetPadding: 16 })', language: "ts" },
+      { label: "Combined", code: 'const effects = [christmasLights(), sparkles({ colors: ["#fde68a", "#fbbf24"], count: 10, opacity: 0.25 })];', language: "ts" },
     ],
   },
 ];
@@ -439,7 +487,25 @@ export const presets: readonly PresetDoc[] = [
       { name: "accents", type: "SparklesOptions | false", default: "built-in gold accents", description: "Override Sparkles options or disable them." },
     ],
     reducedMotion: "Static lanterns, lights and sparse gold accents remain; sway and twinkle stop.",
-    related: ["winter", "pakistan-defence-day", "us-independence-day"],
+    related: ["christmas-lights", "winter", "pakistan-defence-day"],
+  },
+  {
+    slug: "christmas-lights",
+    title: "Christmas Lights",
+    summary: "Warm fairy bulbs, hanging 4-point stars, glossy baubles and widget-skipping placement.",
+    description: "The built-in Christmas Lights preset composes Christmas Lights bunting with subtle warm Sparkles. By default it automatically skips intersecting UI widgets and narrow gaps between controls.",
+    occasion: "Christmas",
+    effects: ["sparkles", "christmas-lights"],
+    colors: ["#fde68a", "#fbbf24", "#dc2626"],
+    factory: "createChristmasLightsPreset",
+    factoryExample: 'lights: { ornaments: true, stars: true, attach: "auto" },\n  accents: false',
+    factoryOptions: [
+      { name: "lights", type: "ChristmasLightsOptions | false", default: "built-in Christmas lights", description: "Override Christmas Lights options or disable the light bunting." },
+      { name: "accents", type: "SparklesOptions | false", default: "built-in warm accents", description: "Override Sparkles options or disable accents." },
+    ],
+    schedule: ["2026-12-01T00:00:00Z", "2027-01-06T00:00:00Z"],
+    reducedMotion: "Static fairy bulbs, hanging stars, baubles and sparse warm accents remain; twinkle and sway stop.",
+    related: ["festive-lights", "winter", "bunting"],
   },
 ];
 
@@ -481,7 +547,7 @@ export const docArticles: readonly ArticleDoc[] = [
     eyebrow: "Start here",
     sections: [
       { id: "install", title: "Install Zeenat", paragraphs: ["Zeenat requires Node.js 20.19 or newer for its development toolchain. React and React DOM are peer dependencies; the framework-neutral engine has zero runtime dependencies."], code: { label: "Install", language: "bash", code: "npm install zeenat" } },
-      { id: "first-decoration", title: "Render a preset", paragraphs: ["Choose one of eight built-in preset IDs. Country Flag Bunting also requires a flag; the other seven are ready-to-use seasonal or national-day compositions. Every scene is decorative, fixed, pointer-inert and cleaned up automatically when it unmounts."], code: { label: "React", filename: "App.tsx", code: 'import { Zeenat } from "zeenat";\n\nexport function App() {\n  return <Zeenat preset="bunting" flag="pakistan" />;\n}' } },
+      { id: "first-decoration", title: "Render a preset", paragraphs: ["Choose one of nine built-in preset IDs. Country Flag Bunting also requires a flag; the other eight are ready-to-use seasonal, holiday or national-day compositions. Every scene is decorative, fixed, pointer-inert and cleaned up automatically when it unmounts."], code: { label: "React", filename: "App.tsx", code: 'import { Zeenat } from "zeenat";\n\nexport function App() {\n  return <Zeenat preset="bunting" flag="pakistan" />;\n}' } },
       { id: "control", title: "Choose intensity and duration", paragraphs: ["Intensity scales effect density. Duration is infinite by default; provide milliseconds for a finite scene. The seed stabilizes generated positions and timing."], code: { label: "Options", filename: "App.tsx", code: '<Zeenat\n  preset="spring"\n  intensity="low"\n  duration={8_000}\n  seed={2026}\n/>' } },
       { id: "next", title: "Choose your integration", paragraphs: ["Continue with the integration guide for your framework or open the playground to explore presets, individual effects and lifecycle controls."], links: [{ label: "React", href: "/docs/react" }, { label: "Next.js App Router", href: "/docs/nextjs" }, { label: "Vanilla JavaScript", href: "/docs/vanilla" }, { label: "Open playground", href: "/playground" }] },
     ],
@@ -539,22 +605,23 @@ export const docArticles: readonly ArticleDoc[] = [
     sections: [
       { id: "simple", title: "Flags for any occasion", paragraphs: ["Use preset=\"bunting\" with a country flag to hang flags without fireworks, sparkles or an occasion-specific composition. The flag option accepts English slugs such as pakistan or japan and case-insensitive two-letter codes such as PK or JP."], code: { label: "React / Next.js", code: 'import { Zeenat } from "zeenat";\n\n<Zeenat preset="bunting" flag="pakistan" />;\n<Zeenat preset="bunting" flag="JP" orientation="vertical" />;' } },
       { id: "vanilla", title: "Vanilla JavaScript", paragraphs: ["The framework-neutral API uses the same flag and orientation options. Destroy the decoration when its hosting view is removed."], code: { label: "Vanilla", language: "ts", code: 'import { zeenat } from "zeenat/vanilla";\n\nconst decoration = zeenat({\n  preset: "bunting",\n  flag: "pakistan",\n  orientation: "vertical",\n});\n\n// When the view is removed:\ndecoration.destroy();' } },
-      { id: "catalog", title: "The packaged country catalog", paragraphs: ["flagCatalog contains 249 country and territory entries, each with code, name and slug. The catalog excludes IL and includes XK. Use these entries as the source for a country picker; unsupported names and codes are rejected.", "resolveFlag resolves a supported name or code to metadata. countryFlag returns a reusable design synchronously, without browser globals; its optional geometry is loaded only when mounted. The playground's country selector uses this same catalog."], code: { label: "Catalog helpers", language: "ts", code: 'import { flagCatalog, resolveFlag, countryFlag } from "zeenat/flags";\n\nconst countries = flagCatalog; // { code, name, slug }[]\nconst japan = resolveFlag("JP");\nconst japanArtwork = countryFlag("japan");' }, links: [{ label: "Try the country picker", href: "/playground" }, { label: "Full country catalog", href: `${GITHUB_URL}/blob/v0.3.0/docs/flags-catalog.md` }] },
+      { id: "catalog", title: "The packaged country catalog", paragraphs: ["flagCatalog contains 249 country and territory entries, each with code, name and slug. The catalog excludes IL and includes XK. Use these entries as the source for a country picker; unsupported names and codes are rejected.", "resolveFlag resolves a supported name or code to metadata. countryFlag returns a reusable design synchronously, without browser globals; its optional geometry is loaded only when mounted. The playground's country selector uses this same catalog."], code: { label: "Catalog helpers", language: "ts", code: 'import { flagCatalog, resolveFlag, countryFlag } from "zeenat/flags";\n\nconst countries = flagCatalog; // { code, name, slug }[]\nconst japan = resolveFlag("JP");\nconst japanArtwork = countryFlag("japan");' }, links: [{ label: "Try the country picker", href: "/playground" }, { label: "Full country catalog", href: `${GITHUB_URL}/blob/v${VERSION}/docs/flags-catalog.md` }] },
       { id: "orientation", title: "Horizontal and vertical flags", paragraphs: ["Horizontal is the default. Vertical rotates the complete artwork 90° clockwise without stretching it; country-specific ceremonial vertical variants are not represented. Items remain tangent to the curved cord and keep their proportions when the viewport resizes.", "The simple API supports orientation on bunting, pakistan-independence-day, pakistan-defence-day and us-independence-day. Their typed factories expose orientation too. Set flag only on the generic bunting preset."], code: { label: "Typed preset", language: "ts", code: 'import { createBuntingPreset } from "zeenat/presets/bunting";\nimport { createPakistanIndependenceDayPreset } from "zeenat/presets/pakistan-independence-day";\n\nconst japan = createBuntingPreset({ flag: "JP", orientation: "vertical" });\nconst independenceDay = createPakistanIndependenceDayPreset({\n  orientation: "vertical",\n});' } },
-      { id: "primitive", title: "Reusable designs and mixed flags", paragraphs: ["pakistanFlag and unitedStatesFlag are original reusable designs exported by zeenat/effects/bunting. Pass one or more designs through flags to repeat them along a cord. Use countryFlag for any supported catalog entry.", "BuntingOptions is a union: flag mode takes flags and optional orientation; classic pennant mode takes colors and optional shape. Do not combine flags with colors or shape. Both modes support count, position, height, cableColor, layer and order."], code: { label: "Custom composition", language: "ts", code: 'import { bunting, pakistanFlag, unitedStatesFlag } from "zeenat/effects/bunting";\nimport { countryFlag } from "zeenat/flags";\n\nconst international = bunting({\n  flags: [pakistanFlag, unitedStatesFlag, countryFlag("JP")],\n  orientation: "horizontal",\n  count: 12,\n});\n\nconst classic = bunting({\n  colors: ["#01411c", "#ffffff"],\n  shape: "swallowtail",\n});' }, links: [{ label: "Complete bunting options", href: "/docs/effects/bunting" }] },
+      { id: "primitive", title: "Reusable designs and mixed flags", paragraphs: ["pakistanFlag and unitedStatesFlag are original reusable designs exported by zeenat/effects/bunting. Pass one or more designs through flags to repeat them along a cord. Use countryFlag for any supported catalog entry.", "BuntingOptions is a union: flag mode takes flags and optional orientation; classic pennant mode takes colors and optional shape. Do not combine flags with colors or shape. Both modes support count, position, height, cableColor, attach, skipWidgets, widgetPadding, minSpan, layer and order."], code: { label: "Custom composition", language: "ts", code: 'import { bunting, pakistanFlag, unitedStatesFlag } from "zeenat/effects/bunting";\nimport { countryFlag } from "zeenat/flags";\n\nconst international = bunting({\n  flags: [pakistanFlag, unitedStatesFlag, countryFlag("JP")],\n  orientation: "horizontal",\n  count: 12,\n});\n\nconst classic = bunting({\n  colors: ["#01411c", "#ffffff"],\n  shape: "swallowtail",\n});' }, links: [{ label: "Complete bunting options", href: "/docs/effects/bunting" }] },
       { id: "custom-artwork", title: "Custom flag artwork contracts", paragraphs: ["Import BuntingFlagDesign and BuntingFlagRenderContext from zeenat/effects/bunting. A design provides a stable id, an aspectRatio and a render function. Artwork is drawn into a normalized SVG symbol once and reused by the flags on the cord.", "Use the supplied document and container, keep SVG complexity bounded and prefix internal SVG IDs with container.id. The normalized viewBox is 0 0 width 1. If render awaits work, check signal.aborted before appending geometry. The owning effect aborts when removed, restarted or rebuilt across a breakpoint. Rejected renders mark the symbol as failed and are handled without an unhandled rejection."], code: { label: "Public contracts", language: "ts", code: 'interface BuntingFlagDesign {\n  readonly id: string;\n  readonly aspectRatio: number;\n  render(context: BuntingFlagRenderContext): void | Promise<void>;\n}\n\ninterface BuntingFlagRenderContext {\n  readonly document: Document;\n  readonly container: SVGSymbolElement;\n  readonly width: number;\n  readonly height: number;\n  readonly signal: AbortSignal;\n}' } },
-      { id: "loading-and-license", title: "Local loading and artwork licensing", paragraphs: ["Country metadata ships with the package. Optional artwork geometry is split into on-demand ESM and CJS chunks, so selecting a country does not eagerly load every flag. Keep the complete generated dist directory when deploying. No remote image host or flag runtime dependency is required.", "Pakistan and United States artwork is original CSS/SVG. Other artwork is adapted from the MIT-licensed country-flag-icons project. The package includes artwork licensing, and the source repository includes a reproducible development-only generator pinned to country-flag-icons@1.6.20."], links: [{ label: "Package source and licensing", href: `${GITHUB_URL}/tree/v0.3.1` }, { label: "Performance and loading", href: "/docs/performance" }] },
+      { id: "loading-and-license", title: "Local loading and artwork licensing", paragraphs: ["Country metadata ships with the package. Optional artwork geometry is split into on-demand ESM and CJS chunks, so selecting a country does not eagerly load every flag. Keep the complete generated dist directory when deploying. No remote image host or flag runtime dependency is required.", "Pakistan and United States artwork is original CSS/SVG. Other artwork is adapted from the MIT-licensed country-flag-icons project. The package includes artwork licensing, and the source repository includes a reproducible development-only generator pinned to country-flag-icons@1.6.20."], links: [{ label: "Package source and licensing", href: `${GITHUB_URL}/tree/v${VERSION}` }, { label: "Performance and loading", href: "/docs/performance" }] },
     ],
   },
   {
     slug: "configuration",
     title: "Configuration reference",
-    description: "Reference for Zeenat preset, bunting navigation placement, intensity, duration, motion, scheduling, seed, z-index, enabled and diagnostics options.",
+    description: "Reference for Zeenat preset, bunting navigation placement, attached bands, widget skipping, intensity, duration, motion, scheduling, seed, z-index, enabled and diagnostics options.",
     eyebrow: "Reference",
     sections: [
-      { id: "options", title: "Scene options", paragraphs: ["React ZeenatProps extends ZeenatOptions and adds className. The vanilla adapter adds an optional mount target and className."], code: { label: "TypeScript", language: "ts", code: 'type ZeenatOptions = {\n  preset: BuiltInPresetName | ZeenatPreset;\n  flag?: CountryFlag; // required for preset="bunting" only\n  orientation?: "horizontal" | "vertical"; // flag-bunting presets only\n  navbar?: string | false; // "auto" by default\n  intensity?: "low" | "medium" | "high"; // medium\n  duration?: number | "infinite"; // infinite\n  zIndex?: number; // 1000\n  respectReducedMotion?: boolean; // true\n  motion?: "system" | "full" | "reduced"; // system\n  enabled?: boolean; // true\n  seed?: number;\n  activeFrom?: string | Date;\n  activeUntil?: string | Date;\n  debug?: boolean; // false\n};' } },
+      { id: "options", title: "Scene options", paragraphs: ["React ZeenatProps extends ZeenatOptions and adds className. The vanilla adapter adds an optional mount target and className."], code: { label: "TypeScript", language: "ts", code: 'type ZeenatOptions = {\n  preset: BuiltInPresetName | ZeenatPreset;\n  flag?: CountryFlag; // required for preset="bunting" only\n  orientation?: "horizontal" | "vertical"; // flag-bunting presets only\n  navbar?: string | false; // "auto" by default\n  attach?: string; // CSS selector or "auto" for edge/cord effects\n  skipWidgets?: boolean | "auto" | string; // skip intersecting widgets\n  intensity?: "low" | "medium" | "high"; // medium\n  duration?: number | "infinite"; // infinite\n  zIndex?: number; // 1000\n  respectReducedMotion?: boolean; // true\n  motion?: "system" | "full" | "reduced"; // system\n  enabled?: boolean; // true\n  seed?: number;\n  activeFrom?: string | Date;\n  activeUntil?: string | Date;\n  debug?: boolean; // false\n};' } },
       { id: "flags", title: "Flag and orientation", paragraphs: ["flag is required for the bunting string preset and invalid on other presets. orientation defaults to horizontal and is accepted by bunting, pakistan-independence-day, pakistan-defence-day and us-independence-day. For a custom preset object, configure orientation inside its factory or bunting effect instead of passing it at the scene level."], code: { label: "Flag options", code: '<Zeenat preset="bunting" flag="JP" orientation="vertical" />;\n<Zeenat preset="pakistan-independence-day" orientation="horizontal" />;' }, links: [{ label: "Country flags", href: "/docs/flags" }] },
-      { id: "navbar", title: "Keep top bunting clear of navigation", paragraphs: ["Top bunting starts below the visible bottom edge of site navigation without inserting space or changing host styles. The default navbar=\"auto\" detects common header, nav, banner and navigation regions near the viewport top. It follows fixed or sticky headers, scrolling and sliding headers, resizes, and late-mounted or replaced navigation.", "For non-semantic, unusually tall or narrow navigation, pass a CSS selector. If several regions match, bunting clears the lowest visible edge. Pass false to retain the original viewport-top placement. The setting affects top bunting in built-in and custom presets; bottom bunting and every other effect stay in their existing position."], code: { label: "Navbar placement", language: "tsx", filename: "Decoration.tsx", code: 'import { Zeenat } from "zeenat";\nimport { zeenat } from "zeenat/vanilla";\n\n// A selector for a custom header. "auto" is the default.\n<Zeenat preset="bunting" flag="pakistan" navbar="#site-header" />;\n\n// Opt out and keep top bunting at the viewport edge.\nzeenat({ preset: "bunting", flag: "pakistan", navbar: false });' } },
+      { id: "navbar", title: "Keep top bunting clear of navigation", paragraphs: ["Top bunting starts below the visible bottom edge of site navigation without inserting space or changing host styles. The default navbar=\"auto\" detects common header, nav, banner and navigation regions near the viewport top. It follows fixed or sticky headers, scrolling and sliding headers, resizes, and late-mounted or replaced navigation.", "For non-semantic, unusually tall or narrow navigation, pass a CSS selector. If several regions match, bunting clears the lowest visible edge. Pass false to retain the original viewport-top placement. The setting affects top bunting in built-in and custom presets unless attach is active; bottom bunting and every other effect stay in their existing position."], code: { label: "Navbar placement", language: "tsx", filename: "Decoration.tsx", code: 'import { Zeenat } from "zeenat";\nimport { zeenat } from "zeenat/vanilla";\n\n// A selector for a custom header. "auto" is the default.\n<Zeenat preset="bunting" flag="pakistan" navbar="#site-header" />;\n\n// Opt out and keep top bunting at the viewport edge.\nzeenat({ preset: "bunting", flag: "pakistan", navbar: false });' } },
+      { id: "attach-and-widgets", title: "Attach bands and skip widgets", paragraphs: ["christmasLights, stringLights and bunting can attach to a matching host element (attach=\"auto\" for the detected header/nav, or a CSS selector) instead of dropping below the navbar. Top-level attach and skipWidgets on Zeenat or zeenat() forward to those edge/cord effects.", "skipWidgets=\"auto\" (or true) automatically avoids interactive controls, headings, images, search boxes and elements marked with data-zeenat-avoid or data-zeenat-widget, splitting the cord into clear empty spans and omitting narrow gaps smaller than minSpan (84 px by default). christmasLights enables skipWidgets=\"auto\" by default, whereas bunting and stringLights default to false unless overridden."], code: { label: "Attached & widget-skipping", language: "tsx", filename: "HeaderLights.tsx", code: 'import { Zeenat } from "zeenat";\n\n// Attach Christmas lights to a custom header while skipping UI widgets.\n<Zeenat preset="christmas-lights" attach="#site-header" skipWidgets="auto" />;\n\n// Enable widget skipping on bunting with a custom obstacle selector.\n<Zeenat preset="bunting" flag="pakistan" attach="auto" skipWidgets=".hero-pill" />;' } },
       { id: "seed", title: "Deterministic seed", paragraphs: ["A normalized scene seed derives one stable random stream for every preset effect index. Restarting with the same seed replays the same generated geometry."] },
       { id: "motion", title: "Motion override", paragraphs: ["Use system for normal applications. full and reduced are explicit overrides intended for user-controlled motion settings and preview tools. respectReducedMotion is true by default."] },
       { id: "z-index", title: "Host z-index", paragraphs: ["zIndex controls the root's relationship with the host application. Individual effects use background, ambient, foreground and top bands inside that root and cannot escape the scene."] },
@@ -578,7 +645,7 @@ export const docArticles: readonly ArticleDoc[] = [
     eyebrow: "Customization",
     sections: [
       { id: "simple", title: "Start with scene-level controls", paragraphs: ["Intensity adjusts density across the scene, while seed stabilizes geometry. These options are the smallest way to tune a built-in preset."], code: { label: "Scene options", code: '<Zeenat preset="winter" intensity="low" seed={42} />' } },
-      { id: "factory", title: "Use a typed preset factory", paragraphs: ["All eight preset IDs have typed factories. Winter, Autumn, Spring and Festive Lights let you configure or disable individual layers. The three national-day factories accept orientation; createBuntingPreset requires flag and optionally accepts orientation."], code: { label: "Typed factory", filename: "Decoration.tsx", code: 'import { Zeenat } from "zeenat";\nimport { createWinterPreset } from "zeenat/presets/winter";\n\nconst quietWinter = createWinterPreset({\n  snow: { count: 14, speed: "slow", drift: 20 },\n  sparkles: false,\n});\n\nexport function Decoration() {\n  return <Zeenat preset={quietWinter} />;\n}' } },
+      { id: "factory", title: "Use a typed preset factory", paragraphs: ["All nine preset IDs have typed factories. Winter, Autumn, Spring, Festive Lights and Christmas Lights let you configure or disable individual layers. The three national-day factories accept orientation; createBuntingPreset requires flag and optionally accepts orientation."], code: { label: "Typed factory", filename: "Decoration.tsx", code: 'import { Zeenat } from "zeenat";\nimport { createWinterPreset } from "zeenat/presets/winter";\n\nconst quietWinter = createWinterPreset({\n  snow: { count: 14, speed: "slow", drift: 20 },\n  sparkles: false,\n});\n\nexport function Decoration() {\n  return <Zeenat preset={quietWinter} />;\n}' } },
       { id: "compose", title: "Compose your own preset", paragraphs: ["For brand events and campaigns, define a named preset from individually imported effects. This keeps reusable visual primitives separate from occasion meaning."], links: [{ label: "Custom preset guide", href: "/docs/custom-presets" }, { label: "Build a custom Zeenat preset", href: "/guides/build-custom-zeenat-preset" }] },
     ],
   },
@@ -611,7 +678,7 @@ export const docArticles: readonly ArticleDoc[] = [
     eyebrow: "Engineering",
     sections: [
       { id: "decorative", title: "Decoration stays outside the accessibility tree", paragraphs: ["The root, semantic layers and generated geometry are aria-hidden. They cannot receive pointer or keyboard input. Never put meaningful text, status or controls inside a custom effect; render that content in the host application."] },
-      { id: "reduced-motion", title: "Reduced motion is a design mode", paragraphs: ["prefers-reduced-motion: reduce is honored by default. Aircraft and fireworks disappear. Falling effects become sparse static arrangements. Bunting, lanterns and string lights remain visible without sway or twinkle. Sparkles become a sparse static set."] },
+      { id: "reduced-motion", title: "Reduced motion is a design mode", paragraphs: ["prefers-reduced-motion: reduce is honored by default. Aircraft and fireworks disappear. Falling effects become sparse static arrangements. Bunting, lanterns, string lights and Christmas lights remain visible without sway or twinkle. Sparkles become a sparse static set."] },
       { id: "override", title: "Preview or override motion", paragraphs: ["motion=system is the normal setting. Use motion=reduced in a preview or expose a user-facing control when the application has its own motion setting. Do not use motion=full to override a user's preference without an explicit application reason."], code: { label: "Reduced preview", code: '<Zeenat preset="winter" motion="reduced" />' } },
     ],
   },
@@ -668,7 +735,7 @@ export const docArticles: readonly ArticleDoc[] = [
       { id: "react", title: "React exports", paragraphs: ["The zeenat entry exports Zeenat, ZeenatScene, ZeenatHandle, ZeenatProps and ZeenatSceneProps. It also re-exports core definition, validation and public engine types."], links: [{ label: "React usage", href: "/docs/react" }, { label: "Configuration reference", href: "/docs/configuration" }] },
       { id: "controller", title: "Controller", paragraphs: ["ZeenatController exposes state plus pause(), resume(), restart(), destroy(), setIntensity(), getDiagnostics() and subscribeDiagnostics(). destroy() is idempotent."] },
       { id: "core", title: "Core authoring exports", paragraphs: ["zeenat/core exports defineEffect, definePreset, preset validation functions and framework-neutral authoring types including EffectContext, ZeenatEffect, ZeenatPreset, ZeenatScheduler and ZeenatLayer."] },
-      { id: "catalogs", title: "Effects and presets", paragraphs: ["zeenat/effects exports all nine neutral effect factories and their option types. zeenat/presets exports seven ready-to-use preset objects, the registry, resolver and eight typed factories. The configurable bunting ID requires flag and is resolved separately from builtInPresets through createBuntingPreset."], links: [{ label: "Effect API pages", href: "/docs/effects" }, { label: "Preset API pages", href: "/docs/presets" }] },
+      { id: "catalogs", title: "Effects and presets", paragraphs: ["zeenat/effects exports all ten neutral effect factories and their option types. zeenat/presets exports eight ready-to-use preset objects, the registry, resolver and nine typed factories. The configurable bunting ID requires flag and is resolved separately from builtInPresets through createBuntingPreset."], links: [{ label: "Effect API pages", href: "/docs/effects" }, { label: "Preset API pages", href: "/docs/presets" }] },
       { id: "flags", title: "Country catalog and artwork contracts", paragraphs: ["zeenat/flags exports flagCatalog, resolveFlag, countryFlag, CountryFlag, CountryFlagCode and CountryFlagName. zeenat/effects/bunting exports pakistanFlag, unitedStatesFlag, BuntingFlagDesign, BuntingFlagRenderContext, FlagOrientation, FlagBuntingOptions and PennantBuntingOptions."], links: [{ label: "Country flags and custom artwork", href: "/docs/flags" }] },
     ],
   },
