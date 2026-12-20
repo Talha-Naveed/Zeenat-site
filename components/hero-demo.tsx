@@ -11,6 +11,7 @@ const presets = [
   ["spring", "Spring"],
   ["autumn", "Autumn"],
   ["festive-lights", "Festive lights"],
+  ["christmas-lights", "Christmas lights"],
   ["pakistan-defence-day", "Pakistan Defence Day"],
   ["us-independence-day", "US Independence Day"],
 ] as const;

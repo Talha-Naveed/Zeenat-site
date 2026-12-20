@@ -15,10 +15,10 @@ import { allIndexablePaths, effects, presets, searchIndex, SITE_URL } from "@/li
 describe("source-driven content registry", () => {
   it("documents every verified effect and preset exactly once", () => {
     expect(effects.map((effect) => effect.slug)).toEqual([
-      "bunting", "aircraft", "sparkles", "fireworks", "snow", "petals", "falling-leaves", "lanterns", "string-lights",
+      "bunting", "aircraft", "sparkles", "fireworks", "snow", "petals", "falling-leaves", "lanterns", "string-lights", "christmas-lights",
     ]);
     expect(presets.map((preset) => preset.slug)).toEqual([
-      "bunting", "pakistan-independence-day", "pakistan-defence-day", "us-independence-day", "winter", "autumn", "spring", "festive-lights",
+      "bunting", "pakistan-independence-day", "pakistan-defence-day", "us-independence-day", "winter", "autumn", "spring", "festive-lights", "christmas-lights",
     ]);
     for (const effect of effects) {
       expect(effect.options.length).toBeGreaterThan(3);
@@ -52,6 +52,9 @@ describe("interactive utilities", () => {
     const effect = playgroundCode({ choice: "effect:snow", intensity: "high", motion: "full", seed: 42, count: 30, color: "#ffffff", variant: "fast" });
     expect(effect.react).toContain('from "zeenat/effects/snow"');
     expect(effect.react).toContain('speed: "fast"');
+    const christmas = playgroundCode({ choice: "effect:christmas-lights", intensity: "medium", motion: "system", seed: 42, count: 20, color: "#fde68a", variant: "bottom" });
+    expect(christmas.react).toContain('from "zeenat/effects/christmas-lights"');
+    expect(christmas.react).toContain('christmasLights({ colors: ["#fde68a"], count: 20, position: "bottom" })');
   });
 
   it("copies code and reports completion", async () => {

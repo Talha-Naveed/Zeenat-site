@@ -18,7 +18,7 @@ export default function HomePage() {
       ]} />
         <section className="hero shell">
           <div className="hero-copy">
-            <p className="eyebrow"><Link href="/changelog"><span>v{VERSION}</span></Link> Country flag bunting is here</p>
+            <p className="eyebrow"><Link href="/changelog"><span>v{VERSION}</span></Link> Christmas Lights &amp; widget-skipping bands</p>
             <h1><span>Zeenat.js</span>Adorn the web.</h1>
             <p className="hero-lede">
               Add tasteful seasonal and occasion-aware decorations to an existing React,
@@ -57,13 +57,13 @@ export default function HomePage() {
         </section>
         <section className="home-section showcase-section">
           <div className="shell">
-            <div className="section-heading"><p className="eyebrow">Reusable effects</p><h2>Nine ways to add a little ceremony.</h2><p>Use an effect on its own or compose it into a reusable preset. Every card below runs the published Zeenat package only when it approaches the viewport.</p></div>
+            <div className="section-heading"><p className="eyebrow">Reusable effects</p><h2>Ten ways to add a little ceremony.</h2><p>Use an effect on its own or compose it into a reusable preset. Every card below runs the published Zeenat package only when it approaches the viewport.</p></div>
             <div className="home-effect-grid">{effects.map((effect) => <Link href={`/docs/effects/${effect.slug}`} key={effect.slug} className="home-effect-card"><LiveDemo compact effect={effect.slug} label={effect.title} /><div><span>{effect.exportName}()</span><h3>{effect.title}</h3><p>{effect.summary}</p><strong>Effect documentation <ArrowRight size={14} /></strong></div></Link>)}</div>
             <div className="section-cta"><Link href="/docs/effects" className="button secondary">Explore every effect <ArrowRight size={16} /></Link></div>
           </div>
         </section>
         <section className="home-section shell presets-section">
-          <div className="section-heading split-heading"><div><p className="eyebrow">Eight built-in presets</p><h2>Effects compose. Presets give them meaning.</h2></div><p>Hang country flags for any occasion, celebrate a national day or choose a seasonal composition. Typed factories expose the options each preset supports.</p></div>
+          <div className="section-heading split-heading"><div><p className="eyebrow">Nine built-in presets</p><h2>Effects compose. Presets give them meaning.</h2></div><p>Hang country flags for any occasion, celebrate a national day or choose a seasonal or holiday composition. Typed factories expose the options each preset supports.</p></div>
           <div className="preset-strip">{presets.map((preset) => <Link href={`/docs/presets/${preset.slug}`} key={preset.slug} className="preset-tile"><LiveDemo compact preset={preset.slug} label={preset.title} /><div><span>{preset.occasion}</span><h3>{preset.title}</h3><small>{preset.effects.map((effect) => effect.replaceAll("-", " ")).join(" · ")}</small></div></Link>)}</div>
           <div className="section-cta"><Link href="/docs/presets" className="button secondary">Compare all presets <ArrowRight size={16} /></Link></div>
         </section>

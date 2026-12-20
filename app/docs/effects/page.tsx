@@ -8,7 +8,7 @@ import { LiveDemo } from "@/components/live-demo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Website Decoration Effects",
-  description: "Explore all nine Zeenat.js website effects: bunting, aircraft, sparkles, fireworks, snow, petals, falling leaves, lanterns and string lights.",
+  description: "Explore all ten Zeenat.js website effects: bunting, aircraft, sparkles, fireworks, snow, petals, falling leaves, lanterns, string lights and christmas lights.",
   path: "/docs/effects",
 });
 

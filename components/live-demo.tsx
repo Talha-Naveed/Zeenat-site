@@ -14,6 +14,7 @@ import {
 import {
   aircraft,
   bunting,
+  christmasLights,
   fallingLeaves,
   fireworks,
   lanterns,
@@ -34,6 +35,7 @@ const effectScenes: Record<string, readonly ZeenatEffect[]> = {
   snow: [snow({ count: 22 })],
   sparkles: [sparkles({ colors: ["#d9aa55", "#f8efd5", "#79a99e"], count: 18, shape: "star" })],
   "string-lights": [stringLights({ count: 14 })],
+  "christmas-lights": [christmasLights()],
 };
 
 export function LiveDemo({

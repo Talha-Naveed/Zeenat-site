@@ -11,17 +11,22 @@ import {
   type ZeenatIntensity,
   type ZeenatMotionMode,
 } from "zeenat";
-import { aircraft, bunting, fallingLeaves, fireworks, lanterns, petals, snow, sparkles, stringLights } from "zeenat/effects";
+import { aircraft, bunting, christmasLights, fallingLeaves, fireworks, lanterns, petals, snow, sparkles, stringLights } from "zeenat/effects";
 import type { FlagOrientation } from "zeenat/effects/bunting";
 import { countryFlag, flagCatalog, type CountryFlag } from "zeenat/flags";
 
-const presetChoices = ["bunting", "pakistan-independence-day", "pakistan-defence-day", "us-independence-day", "winter", "spring", "autumn", "festive-lights"] as const;
+const presetChoices = ["bunting", "pakistan-independence-day", "pakistan-defence-day", "us-independence-day", "winter", "spring", "autumn", "festive-lights", "christmas-lights"] as const;
 const countries = [...flagCatalog].sort((a, b) => a.name.localeCompare(b.name, "en"));
-const effectChoices = ["snow", "petals", "falling-leaves", "sparkles", "fireworks", "bunting", "aircraft", "lanterns", "string-lights"] as const;
+const effectChoices = ["snow", "petals", "falling-leaves", "sparkles", "fireworks", "bunting", "aircraft", "lanterns", "string-lights", "christmas-lights"] as const;
 type EffectChoice = (typeof effectChoices)[number];
 type Choice = BuiltInPresetName | `effect:${EffectChoice}`;
 
-function effectCodeName(effect: EffectChoice) { return effect === "falling-leaves" ? "fallingLeaves" : effect === "string-lights" ? "stringLights" : effect; }
+function effectCodeName(effect: EffectChoice) {
+  if (effect === "falling-leaves") return "fallingLeaves";
+  if (effect === "string-lights") return "stringLights";
+  if (effect === "christmas-lights") return "christmasLights";
+  return effect;
+}
 
 function supportsFlagOrientation(choice: Choice) {
   return choice === "bunting" || choice === "pakistan-independence-day" || choice === "pakistan-defence-day" || choice === "us-independence-day";
@@ -33,7 +38,7 @@ function variantConfig(effect: EffectChoice, variant: string) {
   if (effect === "bunting") return `shape: "${variant}"`;
   if (effect === "aircraft") return `direction: "${variant}"`;
   if (effect === "lanterns") return `position: "${variant}"`;
-  if (effect === "string-lights") return `position: "${variant}"`;
+  if (effect === "string-lights" || effect === "christmas-lights") return `position: "${variant}"`;
   if (effect === "petals" || effect === "falling-leaves") return `fallSpeed: ${variant}`;
   if (effect === "fireworks") return `particlesPerBurst: ${variant}`;
   return "";
@@ -74,6 +79,7 @@ function buildEffect(effect: EffectChoice, count: number, color: string, variant
     case "aircraft": return aircraft({ colors, count: Math.min(count, 6), direction: variant as "ltr" | "rtl" });
     case "lanterns": return lanterns({ colors, count, position: variant as "top" | "sides" });
     case "string-lights": return stringLights({ colors, count, position: variant as "top" | "bottom" });
+    case "christmas-lights": return christmasLights({ colors, count, position: variant as "top" | "bottom" });
   }
 }
 
@@ -87,6 +93,7 @@ const variants: Record<EffectChoice, readonly [string, string][]> = {
   aircraft: [["ltr", "Left to right"], ["rtl", "Right to left"]],
   lanterns: [["top", "Top"], ["sides", "Sides"]],
   "string-lights": [["top", "Top"], ["bottom", "Bottom"]],
+  "christmas-lights": [["top", "Top"], ["bottom", "Bottom"]],
 };
 
 function label(value: string) { return value.split("-").map((part) => part[0]!.toUpperCase() + part.slice(1)).join(" "); }
